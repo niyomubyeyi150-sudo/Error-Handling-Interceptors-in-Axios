@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useState } from "react";
 import apiClient from "./api/client";
 import RenderError from "./components/RenderError";
+import OfflineBanner from "./components/OfflineBanner";
 
 function App() {
   const [products, setProducts] = useState([]);
@@ -65,6 +66,9 @@ function App() {
 
   return (
     <div className="min-h-screen overflow-x-hidden bg-[#faf9fc] text-[#252525]">
+      {/* Part F: Offline connection banner */}
+      <OfflineBanner />
+
       {/* Navigation */}
       <header className="sticky top-0 z-50 border-b border-gray-100 bg-white/95 backdrop-blur-md">
         <nav className="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6 lg:px-8">
@@ -85,12 +89,14 @@ function App() {
             >
               Home
             </a>
+
             <a
               href="#products"
               className="text-sm font-medium text-gray-600 transition hover:text-[#7655d9]"
             >
               Shop
             </a>
+
             <a
               href="#about"
               className="text-sm font-medium text-gray-600 transition hover:text-[#7655d9]"
@@ -131,6 +137,7 @@ function App() {
               >
                 Home
               </a>
+
               <a
                 href="#products"
                 onClick={closeMenu}
@@ -138,6 +145,7 @@ function App() {
               >
                 Shop
               </a>
+
               <a
                 href="#about"
                 onClick={closeMenu}
@@ -145,6 +153,7 @@ function App() {
               >
                 About
               </a>
+
               <a
                 href="#products"
                 onClick={closeMenu}
@@ -389,6 +398,7 @@ function App() {
                           <p className="text-xl font-black text-[#252525]">
                             ${product.price.toFixed(2)}
                           </p>
+
                           <p className="mt-1 text-[10px] text-gray-400">
                             {product.stock} in stock
                           </p>
@@ -451,10 +461,14 @@ function App() {
           </div>
 
           <div className="text-left sm:text-right">
-            <p className="text-sm font-semibold">Explore. Discover. Enjoy.</p>
+            <p className="text-sm font-semibold">
+              Explore. Discover. Enjoy.
+            </p>
+
             <p className="mt-2 text-xs text-gray-400">
               Powered by DummyJSON API
             </p>
+
             <p className="mt-1 text-xs text-gray-500">
               Built with React and Axios
             </p>
