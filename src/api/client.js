@@ -47,27 +47,64 @@ apiClient.interceptors.request.use(
 
 apiClient.interceptors.response.use(
   // Successful responses
-  (response) => {
-    return response;
-  },
+  (response) => response,
 
   // Failed responses
-  (error) => {
+  async (error) => {
+    const config = error.config;
+
     // Attach a readable error message
     error.userMessage = getErrorMessage(error);
 
-    // Check for unauthorized access
+    // Redirect on 401 Unauthorized
     if (
-      error.response &&
-      error.response.status === 401 &&
+      error.response?.status === 401 &&
       typeof window !== "undefined"
     ) {
-      // Redirect to the fake login page
       window.location.href = "/login.html";
+      return Promise.reject(error);
     }
 
-    // Pass the error to the component
-    return Promise.reject(error);
+    // Retry only GET requests
+    if (!config || config.method?.toLowerCase() !== "get") {
+      return Promise.reject(error);
+    }
+
+    // Retry network errors and temporary server errors
+    const status = error.response?.status;
+
+    const shouldRetry =
+      !error.response ||
+      status === 408 ||
+      status === 429 ||
+      status >= 500;
+
+    if (!shouldRetry) {
+      return Promise.reject(error);
+    }
+
+    // Track the number of retries
+    config.__retryCount = config.__retryCount || 0;
+
+    // Stop after three retries
+    if (config.__retryCount >= 3) {
+      return Promise.reject(error);
+    }
+
+    config.__retryCount += 1;
+
+    // Exponential backoff: 1s, 2s, 4s
+    const delay = 1000 * 2 ** (config.__retryCount - 1);
+
+    console.log(
+      `[API RETRY] Attempt ${config.__retryCount}/3 in ${delay / 1000}s`
+    );
+
+    // Wait before retrying
+    await new Promise((resolve) => setTimeout(resolve, delay));
+
+    // Send the request again
+    return apiClient(config);
   }
 );
 
